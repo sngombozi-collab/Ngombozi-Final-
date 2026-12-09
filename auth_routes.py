@@ -132,6 +132,12 @@ def register():
     if email and len(email) > 254:
         return api_error("Email is too long", 400)
 
+    try:
+        signer = token_serializer()
+    except RuntimeError:
+        current_app.logger.exception("Token signing configuration missing")
+        return api_error("Authentication service is not configured", 503)
+
     conn = None
     try:
         conn = db_connect()
@@ -143,9 +149,9 @@ def register():
             (username, email, generate_password_hash(password)),
         )
         row = cur.fetchone()
-        conn.commit()
+        token = signer.dumps({"user_id": row[0]})
         user = public_user(row)
-        token = token_serializer().dumps({"user_id": row[0]})
+        conn.commit()
         return jsonify(success=True, token=token, user=user), 201
     except Exception as exc:
         if conn is not None:
