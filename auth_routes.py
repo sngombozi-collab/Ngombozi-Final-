@@ -72,7 +72,7 @@ def login_user(admin_only=False):
     try:
         token = token_serializer().dumps({"user_id": row[0]})
     except RuntimeError:
-        auth_bp.logger.exception("Token signing configuration missing")
+        current_app.logger.exception("Token signing configuration missing")
         return api_error("Authentication service is not configured", 503)
     return jsonify(success=True, token=token, user=user), 200
 
@@ -90,7 +90,7 @@ def require_user(admin=False):
             except (BadSignature, SignatureExpired):
                 return api_error("Invalid or expired token", 401)
             except RuntimeError:
-                auth_bp.logger.exception("Token verification configuration missing")
+                current_app.logger.exception("Token verification configuration missing")
                 return api_error("Authentication service is not configured", 503)
             if not user_id:
                 return api_error("Invalid token", 401)
@@ -102,7 +102,7 @@ def require_user(admin=False):
                 cur.execute("SELECT id, username, email, role FROM users WHERE id=%s", (user_id,))
                 row = cur.fetchone()
             except Exception:
-                auth_bp.logger.exception("Token user lookup failed")
+                current_app.logger.exception("Token user lookup failed")
                 return api_error("Authentication service temporarily unavailable", 503)
             finally:
                 if conn is not None:
@@ -152,7 +152,7 @@ def register():
             conn.rollback()
         if getattr(exc, "sqlstate", None) == "23505":
             return api_error("Username already exists. Please choose another username.", 409)
-        auth_bp.logger.exception("Registration failed")
+        current_app.logger.exception("Registration failed")
         return api_error("Registration service temporarily unavailable", 503)
     finally:
         if conn is not None:
