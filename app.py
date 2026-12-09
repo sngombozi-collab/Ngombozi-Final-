@@ -1,8 +1,10 @@
 import os
-from flask import Flask, jsonify\nfrom auth_routes import auth_bp
+from flask import Flask, jsonify
+from auth_routes import auth_bp
 
 app = Flask(__name__)
-app.config["JSON_SORT_KEYS"] = False\napp.register_blueprint(auth_bp)
+app.config["JSON_SORT_KEYS"] = False
+app.register_blueprint(auth_bp)
 
 
 @app.get("/health")
