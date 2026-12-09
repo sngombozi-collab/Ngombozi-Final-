@@ -1,0 +1,49 @@
+# BUJURA User Server
+
+New, isolated account-side service for BUJURA stream+.
+
+## Scope
+
+This service is intended for:
+- user registration and login;
+- account/profile operations;
+- user activity and watch-history synchronization;
+- background user notifications and related jobs.
+
+Media delivery, movie upload, live streaming, downloads, and admin operations remain on the Oracle media server as planned. Cloudflare R2 remains the primary media object storage.
+
+## Safety and compatibility
+
+- This repository is separate from the legacy `TML-Backend-2026` repository.
+- The existing Android APK and its current API base URL are not changed by this repository.
+- No production database tables are created or migrated by the foundation.
+- `/ready` performs only a read-only `SELECT 1` connection check.
+- Authentication and registration endpoints will be added only after reviewing the existing Neon user schema and token contract, so existing accounts and sessions are not broken.
+- Do not commit passwords, API tokens, private keys, or production environment files.
+
+## Local run
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+Check:
+- `GET /health` — liveness
+- `GET /ready` — read-only database readiness
+- `GET /api/v1/status` — service identity/version
+
+## Railway configuration
+
+Create a separate Railway service for this repository in the BUJURA stream+ project. Set `DATABASE_URL` in Railway Variables using the existing shared Neon PostgreSQL connection through Railway's secure variable UI. Do not paste credentials into GitHub or chat.
+
+Start command:
+```
+gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60 --access-logfile -
+```
+
+Set the health check path to `/health`.
+
+Do not attach this repository to or replace the legacy `web` service. Deploy as a separate service after review and explicit approval.
