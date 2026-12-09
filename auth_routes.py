@@ -4,7 +4,7 @@ from functools import wraps
 from urllib.parse import unquote, urlparse
 
 import pg8000.dbapi
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -59,7 +59,7 @@ def login_user(admin_only=False):
         cur.execute(sql, (username,))
         row = cur.fetchone()
     except Exception:
-        auth_bp.logger.exception("Login database operation failed")
+        current_app.logger.exception("Login database operation failed")
         return api_error("Authentication service temporarily unavailable", 503)
     finally:
         if conn is not None:
