@@ -18,7 +18,7 @@ Media delivery, movie upload, live streaming, downloads, and admin operations re
 - The existing Android APK and its current API base URL are not changed by this repository.
 - No production database tables are created or migrated by the foundation.
 - `/ready` performs only a read-only `SELECT 1` connection check.
-- Authentication and registration endpoints will be added only after reviewing the existing Neon user schema and token contract, so existing accounts and sessions are not broken.
+- Registration and login use the existing `users` table and preserve the legacy Native token format (same signing salt, `user_id` payload, and 30-day expiry). Configure the same existing `TML_SECRET` on both servers in secure environment settings.
 - Do not commit passwords, API tokens, private keys, or production environment files.
 
 ## Local run
