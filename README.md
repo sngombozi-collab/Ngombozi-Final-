@@ -37,7 +37,7 @@ Check:
 
 ## Railway configuration
 
-Create a separate Railway service for this repository in the BUJURA stream+ project. Set `DATABASE_URL` and `TML_SECRET` in Railway Variables using the existing shared Neon connection and the exact existing signing secret. The `TML_SECRET` value must match the Oracle media server and the current backend for token compatibility. Do not paste credentials into GitHub or chat. Before enabling registration, apply `migrations/001_user_services.sql` to Neon once after taking a backup. This migration adds only the new watch-history and activity tables.
+Create a separate Railway service for this repository in the BUJURA stream+ project. Set `DATABASE_URL` and `TML_SECRET` in Railway Variables using the existing shared Neon connection and the exact existing signing secret. The `TML_SECRET` value must match the Oracle media server and the current backend for token compatibility. Admin login and admin APIs remain on Oracle. Do not paste credentials into GitHub or chat. Before enabling registration, apply `migrations/001_user_services.sql` to Neon once after taking a backup. This migration adds only the new watch-history and activity tables.
 
 Start command:
 ```
