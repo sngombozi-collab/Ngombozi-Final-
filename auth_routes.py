@@ -42,7 +42,7 @@ def public_user(row):
     return {"id": row[0], "username": row[1], "email": row[2], "role": row[3]}
 
 
-def login_user(admin_only=False):
+def login_user():
     data = request.get_json(silent=True) or {}
     username = str(data.get("username", "")).strip()
     password = str(data.get("password", ""))
@@ -53,10 +53,10 @@ def login_user(admin_only=False):
     try:
         conn = db_connect()
         cur = conn.cursor()
-        sql = "SELECT id, username, email, password_hash, role FROM users WHERE username=%s"
-        if admin_only:
-            sql += " AND role='admin'"
-        cur.execute(sql, (username,))
+        cur.execute(
+            "SELECT id, username, email, password_hash, role FROM users WHERE username=%s AND role <> 'admin'",
+            (username,),
+        )
         row = cur.fetchone()
     except Exception:
         current_app.logger.exception("Login database operation failed")
@@ -65,7 +65,7 @@ def login_user(admin_only=False):
         if conn is not None:
             conn.close()
 
-    if not row or (not admin_only and row[4] == "admin") or not check_password_hash(row[3], password):
+    if not row or not check_password_hash(row[3], password):
         return api_error("Username or password is incorrect", 401)
 
     user = public_user((row[0], row[1], row[2], row[4]))
@@ -75,7 +75,6 @@ def login_user(admin_only=False):
         current_app.logger.exception("Token signing configuration missing")
         return api_error("Authentication service is not configured", 503)
     return jsonify(success=True, token=token, user=user), 200
-
 
 def require_user(admin=False):
     def decorate(fn):
@@ -168,13 +167,7 @@ def register():
 @auth_bp.post("/api/v1/login")
 @auth_bp.post("/api/login")
 def login():
-    return login_user(False)
-
-
-@auth_bp.post("/api/v1/admin/login")
-@auth_bp.post("/api/admin/login")
-def admin_login():
-    return login_user(True)
+    return login_user()
 
 
 @auth_bp.get("/api/v1/me")
