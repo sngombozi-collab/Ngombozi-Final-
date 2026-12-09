@@ -7,7 +7,7 @@ New, isolated account-side service for BUJURA stream+.
 This service is intended for:
 - user registration and login;
 - account/profile operations;
-- user activity and watch-history synchronization;
+- user activity and watch-history synchronization;\n- authenticated notification inbox and read receipts;
 - background user notifications and related jobs.
 
 Media delivery, movie upload, live streaming, downloads, and admin operations remain on the Oracle media server as planned. Cloudflare R2 remains the primary media object storage.
@@ -37,7 +37,7 @@ Check:
 
 ## Railway configuration
 
-Create a separate Railway service for this repository in the BUJURA stream+ project. Set `DATABASE_URL` in Railway Variables using the existing shared Neon PostgreSQL connection through Railway's secure variable UI. Do not paste credentials into GitHub or chat.
+Create a separate Railway service for this repository in the BUJURA stream+ project. Set `DATABASE_URL` and `TML_SECRET` in Railway Variables using the existing shared Neon connection and the exact existing signing secret. The `TML_SECRET` value must match the Oracle media server and the current backend for token compatibility. Do not paste credentials into GitHub or chat. Before enabling registration, apply `migrations/001_user_services.sql` to Neon once after taking a backup. This migration adds only the new watch-history and activity tables.
 
 Start command:
 ```
