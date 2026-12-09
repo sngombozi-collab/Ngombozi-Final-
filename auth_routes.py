@@ -182,9 +182,3 @@ def admin_login():
 @require_user()
 def me():
     return jsonify(success=True, user=g.current_user)
-
-
-@auth_bp.get("/api/v1/admin/me")
-@require_user(admin=True)
-def admin_me():
-    return jsonify(success=True, user=g.current_user, admin=True)
